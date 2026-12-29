@@ -1018,7 +1018,7 @@
         // Open a tab immediately on iOS as a fallback for browsers that cannot download blobs.
         const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isiOS && !(navigator.canShare && typeof File !== 'undefined')) {
+        if (isiOS) {
           previewWindow = window.open('about:blank', '_blank');
         }
 
@@ -1099,10 +1099,11 @@
         const safeName = address.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase() || 'inspection';
         const fileName = 'ePic-inspection-' + safeName + '.pdf';
         const blob = pdf.output('blob');
-        const file = new File([blob],fileName,{type:'application/pdf'});
+        const file = typeof File !== 'undefined' ? new File([blob],fileName,{type:'application/pdf'}) : null;
 
-        if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+        if (file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
           await navigator.share({files:[file],title:'Inspection report',text:'Your ePic inspection report'});
+          if (previewWindow && !previewWindow.closed) previewWindow.close();
         } else {
           const url = URL.createObjectURL(blob);
           if (previewWindow && !previewWindow.closed) {
