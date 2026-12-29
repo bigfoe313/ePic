@@ -1034,7 +1034,7 @@
 
         for (let pageIndex=0; pageIndex<pageGroups.length; pageIndex++) {
           const page = document.createElement('div');
-          page.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;padding:34px;background:#fff;color:#172b3a;font-family:Arial,sans-serif;box-sizing:border-box;';
+          page.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;padding:16px 24px 10px;background:#fff;color:#172b3a;font-family:Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;';
           const header = headerSource ? headerSource.cloneNode(true) : document.createElement('div');
           header.style.cssText = 'display:flex!important;align-items:center;gap:18px;width:100%;padding:0 0 16px;border-bottom:2px solid #176b87;margin-bottom:14px;';
           header.querySelectorAll('input').forEach(input => {
@@ -1055,16 +1055,16 @@
             page.appendChild(table);
           }
           const grid = document.createElement('div');
-          grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:0;border-left:1px solid #7e8d96;';
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));flex:1;min-height:0;gap:0;border-top:0;border-left:1px solid #7e8d96;';
           pageGroups[pageIndex].forEach(section => {
             const card = section.cloneNode(true);
-            card.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:235px;padding:10px;border:1px solid #7e8d96;border-top:0;border-left:0;break-inside:avoid;background:#fff;overflow:hidden;';
+            card.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;min-height:0;padding:7px;border:1px solid #7e8d96;border-top:0;border-left:0;break-inside:avoid;background:#fff;overflow:hidden;box-sizing:border-box;';
             const placeholder = card.querySelector('.image-placeholder');
-            if (placeholder) placeholder.style.cssText = 'width:100%;height:185px;min-height:185px;display:flex;align-items:center;justify-content:center;background:#fff;border:0;';
+            if (placeholder) placeholder.style.cssText = 'width:100%;height:auto;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border:0;overflow:hidden;';
             const imageContainer = card.querySelector('.image-container');
             if (imageContainer) imageContainer.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;overflow:hidden;';
             const image = card.querySelector('.image-container img, .image-placeholder img');
-            if (image) image.style.cssText = 'display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;border-radius:4px;';
+            if (image) image.style.cssText = 'display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;';
             const title = card.querySelector('h3');
             if (title) {
               const custom = title.querySelector('input');
@@ -1077,7 +1077,7 @@
           page.appendChild(grid);
           const footer = document.createElement('div');
           footer.textContent = 'Inspection photo report  •  Page ' + (pageIndex+1) + ' of ' + pageGroups.length;
-          footer.style.cssText = 'font-size:10px;color:#687985;text-align:right;padding-top:12px;';
+          footer.style.cssText = 'flex:0 0 auto;font-size:10px;color:#687985;text-align:right;padding-top:5px;';
           page.appendChild(footer);
           document.body.appendChild(page);
 
@@ -1093,7 +1093,7 @@
           const ratio = Math.min(pageWidth/canvas.width,pageHeight/canvas.height);
           const width = canvas.width*ratio;
           const height = canvas.height*ratio;
-          pdf.addImage(imageData,'JPEG',(pageWidth-width)/2,8,width,height,'','FAST');
+          pdf.addImage(imageData,'JPEG',0,0,pageWidth,pageHeight,'','FAST');
           page.remove();
         }
 
