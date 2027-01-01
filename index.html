@@ -600,7 +600,51 @@
       transform: scaleX(-1);
     }
     
+  
+    /* ePic visual refresh */
+    :root { color-scheme: light; --ink:#172b3a; --muted:#647586; --brand:#176b87; --brand-dark:#104d65; --accent:#d5a34a; --line:#dce5eb; --surface:#ffffff; --page:#f2f6f8; }
+    * { box-sizing:border-box; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--page); line-height:1.5; padding:24px 14px; }
+    .container { width:min(100%, 980px); max-width:980px; margin:0 auto; padding:24px; background:var(--surface); border:1px solid #e4ebef; border-radius:18px; box-shadow:0 16px 45px rgba(24,52,69,.09); }
+    #property-button, #capture-button, #start-button, .actions button, button[type="submit"], .auth-form button { border:0 !important; border-radius:10px !important; min-height:44px; padding:11px 18px !important; font:600 14px/1.2 inherit; letter-spacing:.01em; box-shadow:0 3px 9px rgba(16,77,101,.12); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    #property-button, #capture-button, #start-button, button[type="submit"], .auth-form button { background:var(--brand) !important; color:#fff !important; }
+    #property-button:hover, #capture-button:hover, #start-button:hover, button[type="submit"]:hover, .auth-form button:hover { background:var(--brand-dark) !important; }
+    .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:18px 0 4px; border-top:1px solid var(--line); }
+    .actions button { background:var(--brand) !important; color:#fff !important; min-width:140px; }
+    .actions button#share-email { background:#edf4f7 !important; color:var(--brand-dark) !important; box-shadow:none; border:1px solid #d7e4ea !important; }
+    .actions button:active, #property-button:active { transform:translateY(1px); }
+    .template { gap:12px; margin-top:16px; }
+    .section { min-width:0; min-height:150px; padding:10px; border:1px solid var(--line) !important; border-radius:12px; background:#fbfdfe; overflow:hidden; }
+    .section:nth-child(2n), .section:nth-child(-n+2) { border:1px solid var(--line) !important; }
+    .section h3 { width:100%; min-height:30px; margin:8px 0 0 !important; color:var(--ink) !important; font-size:12px !important; font-weight:600 !important; }
+    .image-placeholder { min-height:105px; border:1px dashed #cbd8df; border-radius:8px; background:#f4f8fa; color:var(--muted); }
+    .image-container { min-height:0; }
+    .image-container img { width:100%; height:100%; max-height:220px; object-fit:contain; border-radius:6px; }
+    .camera-section { margin:24px 0; padding:20px; border:1px solid var(--line); border-radius:14px; background:#f8fbfc; }
+    #camera-feed { border:1px solid #c9d7df; border-radius:12px; overflow:hidden; }
+    #section-select, .form-group input, .header-input, .auth-form input { border:1px solid #ccd9e0; border-radius:8px; padding:10px 12px; font:inherit; background:#fff; }
+    #section-select { width:min(100%,360px); min-height:44px; }
+    .modal, .auth-modal, .image-removal-modal { backdrop-filter:blur(5px); }
+    .modal-content, .auth-modal-content, .image-removal-content { border:1px solid #e2eaf0; border-radius:16px; box-shadow:0 22px 70px rgba(10,32,45,.22); padding:24px; }
+    .modal-content h2, .auth-header { color:var(--ink); font-weight:700; }
+    .form-group label { color:#344c5b; font-size:13px; }
+    .header-container { display:none; }
+    @media (max-width:640px) {
+      body { padding:10px 8px; }
+      .container { padding:14px 10px; border-radius:14px; }
+      .template { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .section { min-height:125px; padding:7px; }
+      .image-placeholder { min-height:85px; }
+      .actions { position:sticky; bottom:0; z-index:20; margin:14px -10px -14px; padding:12px 10px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
+      .actions button { flex:1 1 130px; }
+      .modal-content { width:calc(100% - 24px); margin:6vh auto; padding:18px; }
+      .form-group input { max-width:100%; }
+    }
+
   </style>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
   <div class="container">
@@ -955,201 +999,136 @@
       return now.toLocaleDateString();
     }
 
-    // Print Preview
-    document.getElementById('save-pdf').addEventListener('click', function() {
-      // Show authentication modal
+    // Create a real PDF in-browser. Uses the same report content on Android and iOS.
+    document.getElementById('save-pdf').addEventListener('click', async function() {
       if (!isLoggedIn) {
-      	document.getElementById('auth-modal').style.display = 'block';
-      } else {
-      const printWindow = window.open('', '', 'width=800,height=600');
-      printWindow.document.write('<html><head><title>Inspection Report</title>');
-      printWindow.document.write('<style>');
-      printWindow.document.write(`
-        body {
-          font-family: Arial, sans-serif;
-          margin: 80px; /* Match web margins */
-          margin-top: 0px;
-          padding: 0;
-          background-color: #fff;
-        }
-        .container {
-          max-width: 100%;
-          box-shadow: none;
-          padding: 20px; /* Match web padding */
-        }
-        .template {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 0; /* No gap between sections */
-          grid-auto-rows: 240px;   /* same as section height */
-        }
-        .section {
-          border: 0.75pt solid #000000; /* Border around each section */
-          background-color: #f9f9f9;
-          min-height: 180px; /* Fixed height for sections */
-          page-break-inside: avoid; /* Avoid breaking sections across pages */
-          padding: 10px; /* Match web padding */
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: space-between;
-          aspect-ratio: auto; /* Maintain the original aspect ratio */
-        }
-        /* Add right border to the right-most sections */
-        .section:nth-child(2n) {
-          border-right: 0.75pt solid #000000;
-        }
-        /* Remove bottom border for sections in the first row 
-        .section:nth-child(-n+2) {
-          border-bottom: none;
-        } */
-        .section h3 {
-          margin: 10px 0 0; /* Match web margin */
-          color: #555;
-          text-align: center; /* Center the label text */
-          font-size: 14px; /* Adjust font size for print */
-        }
-        .image-placeholder {
-          background-color: #eee;
-          aspect-ratio: 1 / 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .image-container {
-          height: 200px;
-          width: 90%;
-          overflow: hidden;
+        document.getElementById('auth-modal').style.display = 'flex';
+        return;
+      }
+      const button = this;
+      const originalText = button.textContent;
+      let previewWindow = null;
+      button.disabled = true;
+      button.textContent = 'Preparing PDF…';
+      try {
+        if (!window.html2canvas || !window.jspdf) {
+          throw new Error('The PDF tools could not be loaded. Check your internet connection and try again.');
         }
 
-        .image-container img {
-          width: 100%;
-          height: 100%;
-          object-fit: fill;
-          display: block;
-        }
-        .date-stamp {
-          background-color: rgba(0, 0, 0, 0.7);
-          color: red;
-        }
-        .page-break {
-          page-break-after: always; /* Force a page break */
-        }
-        .header-container {
-          display: flex;
-          width: 100%;
-          align-items: center;  /* Vertically center items */
-          padding-top: 80px;
+        // Open a tab immediately on iOS as a fallback for browsers that cannot download blobs.
+        const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isiOS) {
+          previewWindow = window.open('about:blank', '_blank');
         }
 
-        /* First div: Width equals content */
-        .header-container div:first-child {
-          flex: 0 0 auto;      /* Don't grow, don't shrink, width = content */
-          white-space: nowrap; /* Prevent text wrapping (optional) */
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4', compress:true });
+        const sections = Array.from(document.querySelectorAll('.template .section'));
+        const headerSource = document.querySelector('.header-container');
+        const paragraphSource = document.querySelector('.container > p');
+        const tableSource = document.querySelector('.table-header');
+        const pageGroups = [];
+        for (let i=0; i<sections.length; i+=6) pageGroups.push(sections.slice(i,i+6));
+        if (!pageGroups.length) pageGroups.push([]);
+
+        for (let pageIndex=0; pageIndex<pageGroups.length; pageIndex++) {
+          const page = document.createElement('div');
+          page.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;padding:16px 24px 10px;background:#fff;color:#172b3a;font-family:Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;';
+          const header = headerSource ? headerSource.cloneNode(true) : document.createElement('div');
+          header.style.cssText = 'display:flex!important;align-items:center;gap:18px;width:100%;padding:0 0 16px;border-bottom:2px solid #176b87;margin-bottom:14px;';
+          header.querySelectorAll('input').forEach(input => {
+            const value = document.createElement('span');
+            value.textContent = input.value || '';
+            value.style.cssText = 'display:inline-block;min-width:90px;font-weight:700;border-bottom:1px solid #9aaab4;padding:2px 4px;';
+            input.replaceWith(value);
+          });
+          page.appendChild(header);
+          if (paragraphSource) {
+            const p = paragraphSource.cloneNode(true);
+            p.style.cssText = 'margin:8px 0 14px;color:#344c5b;font-size:13px;';
+            page.appendChild(p);
+          }
+          if (tableSource) {
+            const table = tableSource.cloneNode(true);
+            table.style.cssText = 'display:grid!important;grid-template-columns:1fr 1fr;background:#eaf1f4;border:1px solid #b8c8d1;font-weight:700;font-size:12px;margin-bottom:0;';
+            page.appendChild(table);
+          }
+          const grid = document.createElement('div');
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));flex:1;min-height:0;gap:0;border-top:0;border-left:1px solid #7e8d96;';
+          pageGroups[pageIndex].forEach(section => {
+            const card = section.cloneNode(true);
+            card.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;min-height:0;padding:7px;border:1px solid #7e8d96;border-top:0;border-left:0;break-inside:avoid;background:#fff;overflow:hidden;box-sizing:border-box;';
+            const placeholder = card.querySelector('.image-placeholder');
+            if (placeholder) placeholder.style.cssText = 'width:100%;height:auto;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border:0;overflow:hidden;';
+            const imageContainer = card.querySelector('.image-container');
+            if (imageContainer) imageContainer.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;overflow:hidden;';
+            const image = card.querySelector('.image-container img, .image-placeholder img');
+            if (image) image.style.cssText = 'display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;';
+            const title = card.querySelector('h3');
+            if (title) {
+              const custom = title.querySelector('input');
+              const titleText = custom ? custom.value : title.textContent;
+              title.textContent = titleText;
+              title.style.cssText = 'font-size:12px;font-weight:700;text-align:center;margin:8px 0 0;color:#172b3a;';
+            }
+            grid.appendChild(card);
+          });
+          page.appendChild(grid);
+          const footer = document.createElement('div');
+          footer.textContent = 'Inspection photo report  •  Page ' + (pageIndex+1) + ' of ' + pageGroups.length;
+          footer.style.cssText = 'flex:0 0 auto;font-size:10px;color:#687985;text-align:right;padding-top:5px;';
+          page.appendChild(footer);
+          document.body.appendChild(page);
+
+          await Promise.all(Array.from(page.querySelectorAll('img')).map(img => {
+            if (img.complete) return Promise.resolve();
+            return new Promise(resolve => { img.onload=resolve; img.onerror=resolve; });
+          }));
+          const canvas = await html2canvas(page, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false });
+          const imageData = canvas.toDataURL('image/jpeg',0.92);
+          if (pageIndex>0) pdf.addPage();
+          const pageWidth = 210;
+          const pageHeight = 297;
+          const ratio = Math.min(pageWidth/canvas.width,pageHeight/canvas.height);
+          const width = canvas.width*ratio;
+          const height = canvas.height*ratio;
+          pdf.addImage(imageData,'JPEG',0,0,pageWidth,pageHeight,'','FAST');
+          page.remove();
         }
 
-        /* Second div: Takes remaining space */
-        .header-container div:last-child {
-          flex: 1;             /* Grow to fill available space */
-          min-width: 0;        /* Prevent overflow (critical for long content) */
+        const address = (document.getElementById('full-address')?.value || 'inspection').trim();
+        const safeName = address.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase() || 'inspection';
+        const fileName = 'ePic-inspection-' + safeName + '.pdf';
+        const blob = pdf.output('blob');
+        const file = typeof File !== 'undefined' ? new File([blob],fileName,{type:'application/pdf'}) : null;
+
+        if (file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+          await navigator.share({files:[file],title:'Inspection report',text:'Your ePic inspection report'});
+          if (previewWindow && !previewWindow.closed) previewWindow.close();
+        } else {
+          const url = URL.createObjectURL(blob);
+          if (previewWindow && !previewWindow.closed) {
+            previewWindow.location.href = url;
+          } else {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          }
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
-        /* Hide unnecessary elements for printing */
-        .camera-section, .actions {
-          display: none;
-        }
-        .header-input {
-          font-family: Arial, sans-serif;
-          font-size: 10.5pt;
-          border: none;
-          padding: 0px;
-          margin: 0 2px;
-          width: 45%; /* Adjust width for two inputs per row */
-        }
-        /* Table Header Styles for Print */
-        .table-header {
-          display: grid !important; /* Force grid layout in print */
-          grid-template-columns: repeat(2, 1fr) !important; /* Match the template grid */
-          gap: 0 !important; /* No gap between columns */
-          border: 0.75pt solid #000000 !important; /* Border around the table header */
-          background-color: #d9d9d9 !important; /* Force background color */
-          -webkit-print-color-adjust: exact; /* Ensure background color is printed */
-          print-color-adjust: exact; /* Standard property */
-        }
-        .table-header div {
-          padding: 5px !important; /* Add padding for better spacing */
-          text-align: center !important; /* Center-align text */
-          border-right: 0.75pt solid #000000 !important; /* Right border for each cell */
-        }
-        .table-header div:last-child {
-          border-right: none !important; /* Remove right border for the last cell */
-        }
-        /* Ensure the bottom border under the input div is visible in print */
-        .header-row:nth-child(3) {
-          border-bottom: 0.75pt solid #000000 !important; /* Force bottom border */
-          padding-bottom: 5px !important; /* Add padding to separate the border from inputs */
-        }
-      `);	    
-      printWindow.document.write('</style></head><body>');
-
-      // Add the header div to the print preview
-      const headerDiv = document.querySelector('.header-container').cloneNode(true);
-      printWindow.document.body.appendChild(headerDiv);
-
-      // Add the paragraph to the print preview
-      const paragraph = document.querySelector('.container > p').cloneNode(true);
-      printWindow.document.body.appendChild(paragraph);
-
-      // Add the table header to the print preview
-      const tableHeader = document.querySelector('.table-header').cloneNode(true);
-      printWindow.document.body.appendChild(tableHeader);
-
-      // Add sections
-      const sections = document.querySelectorAll('.section');
-      printWindow.document.write('<div class="template">');
-
-      sections.forEach((section, index) => {
-        let sectionTitle = section.querySelector('h3').innerText; // Default to h3 text
-
-        const inputElement = section.querySelector('h3 input'); // Check for input in h3
-        if (inputElement) {
-          sectionTitle = inputElement.value; // Use input value if found
-        }
-
-        const sectionImage = section.querySelector('img');
-
-        // Write the section HTML
-        printWindow.document.write('<div class="section">');
-        if (sectionImage) {
-          printWindow.document.write(`<div class="image-container"><img src="${sectionImage.src}" alt="${sectionTitle}" style="max-height: 200px;"></div>`);
-        }
-        printWindow.document.write(`<h3>${sectionTitle}</h3>`);
-        printWindow.document.write('</div>');
-
-        // Add a page break after every 6 sections (3 rows)
-        if ((index + 1) % 6 === 0 && index !== sections.length - 1) {
-          // Close the current template div and add a page break
-          printWindow.document.write('</div><div class="page-break"></div>');
-
-          // Add the header div, p element, and table header to the new page
-          const newHeaderDiv = headerDiv.cloneNode(true);
-          printWindow.document.body.appendChild(newHeaderDiv);
-
-          const newParagraph = paragraph.cloneNode(true);
-          printWindow.document.body.appendChild(newParagraph);
-
-          const newTableHeader = tableHeader.cloneNode(true);
-          printWindow.document.body.appendChild(newTableHeader);
-
-          // Start a new template div for the next set of sections
-          printWindow.document.write('<div class="template">');
-        }
-      });
-
-      printWindow.document.write('</div></body></html>');
-
-      // Close the document and trigger print preview
-      printWindow.document.close();
-      printWindow.print();
+      } catch (error) {
+        console.error('PDF generation failed:',error);
+        if (previewWindow && !previewWindow.closed) previewWindow.close();
+        if (error && error.name === 'AbortError') return;
+        alert('Unable to create the PDF. Please try again. ' + (error.message || ''));
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
       }
     });
 
